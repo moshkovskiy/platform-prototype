@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR · Терминал юнит-экономики</title>
+<style>
+  :root{
+    --ink:#0C121C;        /* фон-чернила */
+    --surface:#141C2A;    /* панель */
+    --surface-2:#1B2536;  /* вложенная панель */
+    --line:#26324A;       /* линии/границы */
+    --text:#E7EDF5;       /* основной текст */
+    --muted:#8595AD;      /* приглушённый */
+    --dim:#5C6B84;
+    --go:#2FB49A;         /* нефрит — GO */
+    --hold:#E0A438;       /* янтарь — HOLD */
+    --nogo:#E2584A;       /* киноварь — NO-GO */
+    --accent:#4C86F0;     /* структурный синий */
+    --data: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 600px at 80% -10%, #16223a 0%, transparent 60%),
+      var(--ink);
+    color:var(--text); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; line-height:1.45;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:32px 20px 80px}
+  a{color:var(--accent)}
+
+  /* ---------- Header ---------- */
+  header.top{display:flex; flex-wrap:wrap; align-items:baseline; gap:14px 22px; border-bottom:1px solid var(--line); padding-bottom:20px}
+  .mark{font-family:var(--data); font-size:13px; letter-spacing:.16em; color:var(--accent); text-transform:uppercase}
+  h1{font-size:clamp(26px,4.4vw,44px); line-height:1.02; margin:8px 0 0; letter-spacing:-.02em; font-weight:680}
+  h1 .thin{color:var(--muted); font-weight:400}
+  .sub{color:var(--muted); max-width:640px; margin-top:12px; font-size:15px}
+  .kicker{font-family:var(--data); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim)}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid; grid-template-columns: 1fr 1fr; gap:22px; margin-top:28px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px}
+  .panel h2{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 16px; font-weight:600; display:flex; justify-content:space-between; align-items:center}
+  .panel h2 .tag{font-family:var(--data); font-size:10.5px; color:var(--dim); letter-spacing:.06em; text-transform:none}
+
+  /* ---------- Inputs ---------- */
+  .field{margin-bottom:15px}
+  .field .lab{display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--muted); margin-bottom:6px}
+  .field .val{font-family:var(--data); color:var(--text); font-size:13px}
+  input[type=range]{width:100%; height:4px; -webkit-appearance:none; appearance:none; background:var(--line); border-radius:3px; outline:none; margin:2px 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--ink); box-shadow:0 0 0 1px var(--accent)}
+  input[type=range]::-moz-range-thumb{width:15px; height:15px; border-radius:50%; background:var(--accent); cursor:pointer; border:2px solid var(--ink)}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(76,134,240,.5)}
+  input[type=number]{width:82px; background:var(--surface-2); border:1px solid var(--line); color:var(--text); font-family:var(--data); font-size:13px; border-radius:7px; padding:6px 8px; text-align:right}
+  input[type=number]:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  .row{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px}
+  .row .name{font-size:13px; color:var(--muted)}
+  .seg{display:flex; gap:6px}
+  .seg button{font-family:var(--data); font-size:11.5px; padding:6px 10px; border-radius:7px; border:1px solid var(--line); background:var(--surface-2); color:var(--muted); cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .seg button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .help{position:relative; display:inline-flex; align-items:center; cursor:help; margin-left:6px}
+  .help .qm{width:15px; height:15px; border-radius:50%; border:1px solid var(--accent); color:var(--accent); font-family:var(--sans); font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; font-weight:700}
+  .help .htip{position:absolute; bottom:100%; left:0; margin-bottom:9px; width:270px; z-index:30; background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:12px 13px; font-size:11.5px; line-height:1.5; color:var(--text); box-shadow:0 12px 30px rgba(0,0,0,.5); opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .18s, transform .18s, visibility .18s}
+  .help .htip b{color:var(--accent)}
+  .help .htip .r{display:block; margin-top:7px}
+  .help:hover .htip,.help:focus-within .htip{opacity:1; visibility:visible; transform:translateY(0)}
+  .divider{height:1px; background:var(--line); margin:18px 0}
+  .grp-title{font-family:var(--data); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin:2px 0 12px}
+
+  /* ---------- Verdict ---------- */
+  .verdict{border-radius:14px; padding:22px; border:1px solid var(--line); text-align:center; transition:border-color .25s, background .25s}
+  .verdict .decision{font-size:40px; font-weight:750; letter-spacing:-.02em; line-height:1; font-family:var(--data)}
+  .verdict .reason{color:var(--muted); font-size:13px; margin-top:10px; min-height:34px}
+  .go-b{color:var(--go)} .hold-b{color:var(--hold)} .nogo-b{color:var(--nogo)}
+  .verdict.go{background:linear-gradient(180deg, rgba(47,180,154,.10), transparent); border-color:rgba(47,180,154,.45)}
+  .verdict.hold{background:linear-gradient(180deg, rgba(224,164,56,.10), transparent); border-color:rgba(224,164,56,.45)}
+  .verdict.nogo{background:linear-gradient(180deg, rgba(226,88,74,.10), transparent); border-color:rgba(226,88,74,.45)}
+
+  .kpis{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:18px}
+  .kpi{background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:13px 14px}
+  .kpi .k{font-size:11px; color:var(--muted); letter-spacing:.03em}
+  .kpi .v{font-family:var(--data); font-size:22px; margin-top:4px; letter-spacing:-.01em}
+  .kpi .h{font-size:10.5px; color:var(--dim); margin-top:2px}
+
+  /* ---------- Waterfall ---------- */
+  .wf{margin-top:6px}
+  .wf .step{display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:7px 0; border-bottom:1px dashed var(--line)}
+  .wf .step:last-child{border-bottom:none}
+  .wf .step .l{color:var(--muted)}
+  .wf .step .n{font-family:var(--data)}
+  .wf .step.neg .n{color:var(--nogo)}
+  .wf .step.pos .n{color:var(--go)}
+  .wf .step.total{margin-top:6px; border-top:1px solid var(--line); border-bottom:none; padding-top:12px}
+  .wf .step.total .l{color:var(--text); font-weight:600}
+  .wf .step.total .n{font-size:17px; font-weight:700}
+  .bar{height:6px; border-radius:4px; background:var(--line); overflow:hidden; margin-top:4px}
+  .bar > i{display:block; height:100%; background:var(--accent)}
+
+  /* ---------- Matrix ---------- */
+  section.block{margin-top:34px}
+  section.block > h3{font-size:20px; letter-spacing:-.01em; margin:0 0 4px}
+  section.block > .lead{color:var(--muted); font-size:14px; max-width:720px; margin:0 0 18px}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{text-align:right; padding:11px 12px; border-bottom:1px solid var(--line)}
+  th{color:var(--dim); font-family:var(--data); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:500}
+  th:first-child,td:first-child{text-align:left}
+  td.sku{font-family:var(--data); color:var(--text)}
+  td .num{font-family:var(--data)}
+  .action{font-family:var(--data); font-size:11px; padding:4px 9px; border-radius:20px; display:inline-block; letter-spacing:.02em}
+  .a-scale{background:rgba(47,180,154,.14); color:var(--go); border:1px solid rgba(47,180,154,.4)}
+  .a-keep{background:rgba(76,134,240,.12); color:#8fb4f7; border:1px solid rgba(76,134,240,.35)}
+  .a-repl{background:rgba(224,164,56,.14); color:var(--hold); border:1px solid rgba(224,164,56,.4)}
+  .a-cut{background:rgba(226,88,74,.14); color:var(--nogo); border:1px solid rgba(226,88,74,.4)}
+
+  /* ---------- Architecture ---------- */
+  .arch{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:8px}
+  @media(max-width:760px){.arch{grid-template-columns:repeat(2,1fr)}}
+  .layer{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px; cursor:help; transition:border-color .2s}
+  .layer:hover,.layer:focus-within{border-color:var(--accent)}
+  .layer .lt{font-family:var(--data); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between}
+  .layer .lt .qm{width:16px; height:16px; border-radius:50%; border:1px solid var(--accent); color:var(--accent); font-family:var(--sans); font-size:11px; display:inline-flex; align-items:center; justify-content:center; font-weight:700}
+  .layer .q{font-size:12.5px; color:var(--text); font-weight:600; margin-bottom:11px; line-height:1.3; min-height:32px}
+  .layer ul{margin:0; padding:0; list-style:none}
+  .layer li{font-size:12.5px; color:var(--muted); padding:5px 0; border-bottom:1px dashed var(--line)}
+  .layer li:last-child{border-bottom:none}
+  .layer .tip{position:absolute; left:12px; right:12px; top:100%; margin-top:8px; z-index:20; background:var(--surface-2); border:1px solid var(--accent); border-radius:10px; padding:13px 14px; font-size:12px; line-height:1.5; color:var(--text); box-shadow:0 12px 30px rgba(0,0,0,.45); opacity:0; visibility:hidden; transform:translateY(-4px); transition:opacity .18s, transform .18s, visibility .18s}
+  .layer .tip b{color:var(--accent)}
+  .layer:hover .tip,.layer:focus-within .tip{opacity:1; visibility:visible; transform:translateY(0)}
+  @media(max-width:760px){.layer .tip{position:static; margin-top:12px; opacity:1; visibility:visible; transform:none; box-shadow:none}}
+  .contours{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:12px}
+  @media(max-width:760px){.contours{grid-template-columns:1fr}}
+  .contour{border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; padding:14px; background:var(--surface-2)}
+  .contour b{font-size:13px} .contour p{font-size:12.5px; color:var(--muted); margin:6px 0 0}
+
+  footer{margin-top:52px; border-top:1px solid var(--line); padding-top:20px; color:var(--dim); font-size:12px}
+  .note{font-size:11.5px; color:var(--dim); margin-top:14px; line-height:1.5}
+  .pill{display:inline-block; font-family:var(--data); font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:3px 10px; margin:0 6px 6px 0}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div style="flex:1 1 420px">
+      <div class="mark">Internet Revolution · CTO-прототип</div>
+      <h1>Терминал юнит-экономики<br><span class="thin">решение о закупке — до оплаты поставщику</span></h1>
+      <p class="sub">Рабочий срез платформы: от FOB-цены в Китае до чистой прибыли на единицу. Двигайте параметры — вердикт <b>GO / HOLD / NO-GO</b> и все метрики пересчитываются в реальном времени. Это не презентация, а логика, которую можно перенести в продакшн.</p>
+    </div>
+    <div style="text-align:right; min-width:180px">
+      <div class="kicker">Мера результата</div>
+      <div style="font-family:var(--data); font-size:15px; color:var(--go); margin-top:6px">Прибыль, а не задачи</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="panel">
+      <h2>Входные параметры <span class="tag" id="preset-name">товары для дома · СТМ</span></h2>
+
+      <div class="grp-title">Закупка в Китае</div>
+      <div class="field"><div class="lab"><span>Курс CNY → ₽</span><span class="val" id="v_cny">12.0</span></div><input type="range" id="cny" min="9" max="16" step="0.1" value="12"></div>
+      <div class="field"><div class="lab"><span>FOB-цена (¥ / шт)</span><span class="val" id="v_fob">45 ¥</span></div><input type="range" id="fob" min="5" max="200" step="1" value="45"></div>
+      <div class="field"><div class="lab"><span>Партия (шт)</span><span class="val" id="v_qty">3 000</span></div><input type="range" id="qty" min="200" max="20000" step="100" value="3000"></div>
+      <div class="field"><div class="lab"><span>Фрахт Китай → РФ (₽ / шт)</span><span class="val" id="v_frt">55 ₽</span></div><input type="range" id="frt" min="0" max="300" step="5" value="55"></div>
+      <div class="field"><div class="lab"><span>Пошлина (%)</span><span class="val" id="v_duty">10%</span></div><input type="range" id="duty" min="0" max="30" step="1" value="10"></div>
+      <div class="field"><div class="lab"><span>Первая/последняя миля до склада (₽ / шт)</span><span class="val" id="v_fm">20 ₽</span></div><input type="range" id="fm" min="0" max="150" step="5" value="20"></div>
+
+      <div class="divider"></div>
+      <div class="grp-title">Продажа на маркетплейсе</div>
+      <div class="field"><div class="lab"><span>Цена продажи (₽, с НДС)</span><span class="val" id="v_price">1 490 ₽</span></div><input type="range" id="price" min="300" max="6000" step="10" value="1490"></div>
+      <div class="field"><div class="lab"><span>Комиссия МП (%)</span><span class="val" id="v_comm">17%</span></div><input type="range" id="comm" min="5" max="30" step="0.5" value="17"></div>
+      <div class="field"><div class="lab"><span>Логистика МП (₽ / шт)</span><span class="val" id="v_mpl">95 ₽</span></div><input type="range" id="mpl" min="20" max="400" step="5" value="95"></div>
+      <div class="field"><div class="lab"><span>Хранение (₽ / шт)</span><span class="val" id="v_stor">12 ₽</span></div><input type="range" id="stor" min="0" max="120" step="2" value="12"></div>
+      <div class="field"><div class="lab"><span>Возвраты (%)</span><span class="val" id="v_ret">8%</span></div><input type="range" id="ret" min="0" max="35" step="1" value="8"></div>
+      <div class="field"><div class="lab"><span>ДРР / реклама (% от выручки)</span><span class="val" id="v_drr">12%</span></div><input type="range" id="drr" min="0" max="35" step="1" value="12"></div>
+      <div class="field"><div class="lab"><span>Эквайринг (%)</span><span class="val" id="v_acq">1.5%</span></div><input type="range" id="acq" min="0" max="4" step="0.1" value="1.5"></div>
+
+      <div class="divider"></div>
+      <div class="grp-title">Капитал и налоги</div>
+      <div class="field"><div class="lab"><span>Лид-тайм: производство + доставка (дн)</span><span class="val" id="v_lead">60</span></div><input type="range" id="lead" min="20" max="150" step="5" value="60"></div>
+      <div class="field"><div class="lab"><span>Выплата от МП (дн)</span><span class="val" id="v_pay">14</span></div><input type="range" id="pay" min="0" max="60" step="1" value="14"></div>
+      <div class="row"><span class="name">Налоговый режим</span>
+        <div class="seg" id="tax-seg">
+          <button data-tax="osno" aria-pressed="true">ОСНО · НДС к вычету</button>
+          <button data-tax="usn" aria-pressed="false">УСН</button>
+        </div>
+      </div>
+      <div class="field"><div class="lab"><span>Ставка налога на прибыль (%)</span><span class="val" id="v_tax">20%</span></div><input type="range" id="tax" min="0" max="25" step="1" value="20"></div>
+
+      <div class="row" style="margin-top:16px">
+        <span class="name" style="color:var(--dim); font-size:12px; display:inline-flex; align-items:center">Сценарии
+          <span class="help" tabindex="0"><span class="qm">?</span>
+            <span class="htip">Готовые примеры товаров — чтобы увидеть, как экономика ведёт себя на разных типах ассортимента:
+              <span class="r"><b>Товары для дома</b> — недорогая кухня, хранение, быт под своей маркой. Средняя маржа, хороший оборот. Обычно проходит.</span>
+              <span class="r"><b>Расходники</b> — дешёвый ходовой товар с тонкой маржой, высоким % возвратов и рекламы. Часто на грани NO-GO.</span>
+              <span class="r"><b>Электроника</b> — дорогой премиум: высокий чек, но крупный фрахт и длинный цикл возврата капитала.</span>
+            </span>
+          </span>
+        </span>
+        <div class="seg" id="preset-seg">
+          <button data-preset="home" aria-pressed="true">Товары для дома</button>
+          <button data-preset="thin" aria-pressed="false">Расходники</button>
+          <button data-preset="premium" aria-pressed="false">Электроника</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div>
+      <div class="verdict" id="verdict">
+        <div class="kicker">Вердикт по закупке</div>
+        <div class="decision" id="decision">—</div>
+        <div class="reason" id="reason"></div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="k">Чистая прибыль / шт</div><div class="v" id="k_np">—</div><div class="h" id="k_np_batch">на партию: —</div></div>
+        <div class="kpi"><div class="k">Чистая маржа</div><div class="v" id="k_margin">—</div><div class="h">от выручки-нетто</div></div>
+        <div class="kpi"><div class="k">ROI на закуп</div><div class="v" id="k_roi">—</div><div class="h">за один оборот</div></div>
+        <div class="kpi"><div class="k">Годовой ROIC*</div><div class="v" id="k_aroi">—</div><div class="h" id="k_cycle">цикл капитала: — дн</div></div>
+      </div>
+
+      <div class="panel" style="margin-top:22px">
+        <h2>Декомпозиция на единицу <span class="tag" id="wf-mode">ОСНО</span></h2>
+        <div class="wf" id="wf"></div>
+        <div class="bar" style="margin-top:14px"><i id="marginbar" style="width:0%"></i></div>
+        <div class="note">* Годовой ROIC = ROI × (365 / цикл капитала). Показывает, как быстро деньги, вложенные в товар, возвращаются с прибылью — ключевая метрика для роста на собственную прибыль без внешних инвестиций.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT MATRIX -->
+  <section class="block">
+    <h3>Товарная матрица под управлением платформы</h3>
+    <p class="lead">Не совещание, а правило. Каждый SKU получает действие из его же экономики и оборачиваемости: усилить, держать, пополнить или вывести. Ниже — тот же движок на живом срезе ассортимента.</p>
+    <div class="panel" style="padding:6px 4px">
+      <table>
+        <thead><tr>
+          <th>SKU / бренд</th><th>Маржа</th><th>Заказы/день</th><th>Остаток (дн)</th><th>Тренд 30д</th><th>ROIC год</th><th>Решение</th>
+        </tr></thead>
+        <tbody id="matrix"></tbody>
+      </table>
+    </div>
+    <div class="note" id="matrix-legend"></div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="block">
+    <h3>Как это часть платформы</h3>
+    <p class="lead">Терминал выше — один модуль из ядра. Вокруг него — сквозной контур данных и AI-агенты, которые держат рутину в рамках, отдавая людям только исключения.</p>
+    <div class="arch">
+      <div class="layer" tabindex="0">
+        <div class="lt">01 · Источники <span class="qm">?</span></div>
+        <div class="q">Откуда платформа берёт факты?</div>
+        <ul><li>WB / Ozon / Kaspi API</li><li>1С, склад (WMS)</li><li>Поставщики КНР</li><li>Логистика, фрахт, ВЭД</li><li>Курсы валют, тарифы МП</li></ul>
+        <div class="tip">Слой сбора данных. У каждого маркетплейса свой API, лимиты и сбои — нужны <b>надёжные коннекторы, которые сами повторяют запрос при сбое</b> и приводят разные данные к единому формату. Если данные грязные, всё ядро считает мусор. Это фундамент под «одну правду» по всем юрлицам.</div>
+      </div>
+      <div class="layer" tabindex="0">
+        <div class="lt">02 · Ядро <span class="qm">?</span></div>
+        <div class="q">Где живёт прибыль?</div>
+        <ul><li><b style="color:var(--text)">Движок юнит-экономики</b></li><li>Матрица: закуп/пополнение</li><li>Конвейер запуска новинок</li><li>Ценообразование</li><li>Единая витрина данных</li></ul>
+        <div class="tip">Здесь компания зарабатывает. <b>Единая витрина данных</b> собирает все юрлица и маркетплейсы в одну картину прибыли по каждому товару. На этой единой картине уже работают движок экономики (терминал выше), матрица решений и конвейер новинок. Сегодня всё это живёт в разрозненных Excel-таблицах и в головах сотрудников.</div>
+      </div>
+      <div class="layer" tabindex="0">
+        <div class="lt">03 · AI-агенты <span class="qm">?</span></div>
+        <div class="q">Кого и что они заменяют?</div>
+        <ul><li>Мониторинг маржи по SKU</li><li>Триггеры пополнения</li><li>Контроль цен и демпинга</li><li>Разбор возвратов/претензий</li><li>Эскалация — только исключения</li></ul>
+        <div class="tip">Заменяют <b>ручной операционный труд</b>, а не решения. Агент маржи ловит проседание и эскалирует; агент пополнения видит «остаток на 10 дней при поставке 60» и заказывает сам; агент возвратов классифицирует причины. Действуют <b>в заданных рамках</b>, человеку отдают только исключения. Один человек ведёт не 50 SKU, а 5000.</div>
+      </div>
+      <div class="layer" tabindex="0">
+        <div class="lt">04 · Надёжность <span class="qm">?</span></div>
+        <div class="q">Почему продажи не встанут?</div>
+        <ul><li>Нет узлов на одном человеке</li><li>Очереди, защита от повторов</li><li>Резерв интеграций с МП</li><li>Продажи не встают при сбое</li><li>Наблюдаемость и алёрты</li></ul>
+        <div class="tip">Не отдельный сервис, а <b>свойство всей конструкции</b>. Очереди и защита от повторов — чтобы при сбое один и тот же заказ не обработался и не отправился дважды. Резерв интеграций — если упал API маркетплейса, продажи продолжаются. Нет узлов на одном человеке (включая CTO) — прямое требование вакансии. Цель: сбой технологии не останавливает продажи ни на час.</div>
+      </div>
+    </div>
+    <div class="contours">
+      <div class="contour"><b>Контур 1 · Действующий бизнес</b><p>Перевод живой торговли РФ/КЗ на новое ядро без остановки продаж.</p><p style="color:var(--dim); margin-top:8px"><b style="color:var(--accent)">Пример:</b> движок с этой страницы сначала считает экономику <i>рядом</i> со старой системой — сверяем цифры. Убедились — переводим один поток закупки, потом следующий. Каждый шаг обратим.</p></div>
+      <div class="contour"><b>Контур 2 · Международное</b><p>Отдельная платформа с чистого листа: выход в страну = штатная процедура, не годовой проект.</p><p style="color:var(--dim); margin-top:8px"><b style="color:var(--accent)">Пример:</b> тот же терминал с локальными параметрами страны (комиссии Kaspi, местная логистика, пошлины) — и решение о закупке под новый рынок готово за дни, а не за квартал.</p></div>
+      <div class="contour"><b>Платформа-как-сервис</b><p>Закуп, аналитика, логистика — наружу, внешним продавцам, как продукт.</p><p style="color:var(--dim); margin-top:8px"><b style="color:var(--accent)">Пример:</b> внешний продавец загружает свои цены закупки и продажи — и получает такой же вердикт go/no-go и матрицу, но по своему ассортименту, за абонплату.</p></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP & VISION -->
+  <section class="block" style="margin-top:48px; border-top:2px solid var(--line); padding-top:36px">
+    <div class="kicker" style="color:var(--accent)">Дорожная карта и видение</div>
+    <h3 style="margin-top:10px">За пределами прототипа</h3>
+    <p class="lead">Терминал выше — работающее ядро. Ниже — как я вижу развитие платформы. Важно: это <b>гипотезы со стороны</b>. Конкретику и цели уточняю после диагностики ваших данных в первые недели — не обещаю цифр вслепую.</p>
+
+    <!-- Hypotheses & risks -->
+    <div class="grp-title" style="margin-top:26px">01 · Гипотезы и риски — что проверяем диагностикой</div>
+    <div class="arch" style="grid-template-columns:repeat(2,1fr)">
+      <div class="layer" style="cursor:default">
+        <div class="q" style="min-height:auto">Единой картины прибыли по SKU через все юрлица нет</div>
+        <p class="note" style="margin-top:4px">Решения о закупке идут без полного расчёта. <b style="color:var(--nogo)">Риск:</b> данные в разных системах и учётных политиках не бьются между собой.</p>
+      </div>
+      <div class="layer" style="cursor:default">
+        <div class="q" style="min-height:auto">Пополнение и вывод товара — вручную, с опозданием</div>
+        <p class="note" style="margin-top:4px">Замороженный капитал в неликвиде + out-of-stock по хитам. <b style="color:var(--nogo)">Риск:</b> лид-тайм 60 дней делает каждую ошибку дорогой.</p>
+      </div>
+      <div class="layer" style="cursor:default">
+        <div class="q" style="min-height:auto">Запуск новинок упирается в людей</div>
+        <p class="note" style="margin-top:4px">Пропускная способность ограничена ручным трудом. <b style="color:var(--nogo)">Риск:</b> рост только «вширь», без углубления в прибыльные ниши.</p>
+      </div>
+      <div class="layer" style="cursor:default">
+        <div class="q" style="min-height:auto">Международное строится как проект под каждую страну</div>
+        <p class="note" style="margin-top:4px">Медленно и дорого. <b style="color:var(--nogo)">Риск:</b> локальная специфика (налоги, маркетплейсы, логистика) недооценена на старте.</p>
+      </div>
+    </div>
+
+    <!-- Role model -->
+    <div class="grp-title" style="margin-top:30px">02 · Ролевая модель — кто и что видит на платформе</div>
+    <div class="panel" style="padding:6px 4px">
+      <table>
+        <thead><tr><th>Роль</th><th style="text-align:left">Что делает на платформе</th></tr></thead>
+        <tbody>
+          <tr><td class="sku">Закупщик</td><td style="text-align:left; color:var(--muted)">Вводит параметры будущего товара → получает вердикт go/no-go. Не может поставить в закуп убыточное.</td></tr>
+          <tr><td class="sku">Категорийный менеджер</td><td style="text-align:left; color:var(--muted)">Видит матрицу своих SKU с готовым действием: усилить / держать / пополнить / вывести.</td></tr>
+          <tr><td class="sku">Финдиректор / владелец</td><td style="text-align:left; color:var(--muted)">Видит прибыль по товару, бренду, стране и юрлицу — в цифрах и в реальном времени.</td></tr>
+          <tr><td class="sku">AI-агент / оператор</td><td style="text-align:left; color:var(--muted)">Держит рутину в заданных рамках, эскалирует человеку только исключения.</td></tr>
+          <tr><td class="sku">Внешний продавец (PaaS)</td><td style="text-align:left; color:var(--muted)">Ограниченный доступ к расчёту и аналитике по своему ассортименту — как к сервису.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">Права разграничены по ролям, действия логируются — это же основа для безопасной отдачи платформы наружу (Платформа-как-сервис).</p>
+
+    <!-- Future: forecasts + dashboards -->
+    <div class="grp-title" style="margin-top:30px">03 · Куда растёт платформа</div>
+    <div class="contours" style="grid-template-columns:1fr 1fr">
+      <div class="contour" style="border-left-color:var(--go)"><b style="color:var(--go)">Прогнозы (фаза 2–3)</b><p>От «посчитать по факту» к «предсказать»: прогноз спроса по SKU (сезонность, тренд) → автозаказ с учётом лид-тайма; прогноз цен и комиссий; сценарии выхода в страну.</p><p style="color:var(--dim); margin-top:8px">Строим <b>после</b> накопления чистых данных — прогноз на грязных данных вреднее, чем его отсутствие.</p></div>
+      <div class="contour" style="border-left-color:var(--go)"><b style="color:var(--go)">Дашборды «бизнес как на ладони»</b><p>Единый экран для владельцев: прибыль по брендам / категориям / странам / юрлицам, оборачиваемость капитала (ROIC), топ и анти-топ SKU, «где горит» — в реальном времени.</p><p style="color:var(--dim); margin-top:8px">Это и есть «вклад технологий виден в отчётных цифрах, а не в презентациях» из вакансии.</p></div>
+    </div>
+
+  </section>
+
+  <div style="height:24px"></div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+  const pct=n=>(n>=0?'':'−')+Math.abs(n).toFixed(1)+'%';
+
+  const ids=['cny','fob','qty','frt','duty','fm','price','comm','mpl','stor','ret','drr','acq','lead','pay','tax'];
+  let taxMode='osno';
+
+  const presets={
+    home:   {name:'товары для дома · СТМ', fob:45, qty:3000, frt:55, duty:10, fm:20, price:1490, comm:17, mpl:95, stor:12, ret:8, drr:12, acq:1.5, lead:60, pay:14},
+    thin:   {name:'расходники · СТМ', fob:22, qty:8000, frt:30, duty:5, fm:15, price:590, comm:20, mpl:70, stor:8, ret:14, drr:18, acq:1.5, lead:55, pay:14},
+    premium:{name:'электроника · СТМ', fob:140, qty:800, frt:120, duty:12, fm:40, price:5490, comm:15, mpl:180, stor:20, ret:6, drr:10, acq:1.5, lead:75, pay:21}
+  };
+
+  function applyPreset(p){
+    const s=presets[p];
+    $('preset-name').textContent=s.name;
+    ['fob','qty','frt','duty','fm','price','comm','mpl','stor','ret','drr','acq','lead','pay'].forEach(k=>{ if(k in s) $(k).value=s[k]; });
+    calc();
+  }
+
+  function labels(){
+    $('v_cny').textContent=(+$('cny').value).toFixed(1);
+    $('v_fob').textContent=$('fob').value+' ¥';
+    $('v_qty').textContent=(+$('qty').value).toLocaleString('ru-RU');
+    $('v_frt').textContent=$('frt').value+' ₽';
+    $('v_duty').textContent=$('duty').value+'%';
+    $('v_fm').textContent=$('fm').value+' ₽';
+    $('v_price').textContent=(+$('price').value).toLocaleString('ru-RU')+' ₽';
+    $('v_comm').textContent=(+$('comm').value)+'%';
+    $('v_mpl').textContent=$('mpl').value+' ₽';
+    $('v_stor').textContent=$('stor').value+' ₽';
+    $('v_ret').textContent=$('ret').value+'%';
+    $('v_drr').textContent=$('drr').value+'%';
+    $('v_acq').textContent=(+$('acq').value)+'%';
+    $('v_lead').textContent=$('lead').value;
+    $('v_pay').textContent=$('pay').value;
+    $('v_tax').textContent=$('tax').value+'%';
+  }
+
+  function calc(){
+    labels();
+    const cny=+$('cny').value, fob=+$('fob').value, qty=+$('qty').value, frt=+$('frt').value,
+          duty=+$('duty').value/100, fm=+$('fm').value, price=+$('price').value,
+          comm=+$('comm').value/100, mpl=+$('mpl').value, stor=+$('stor').value,
+          ret=+$('ret').value/100, drr=+$('drr').value/100, acq=+$('acq').value/100,
+          lead=+$('lead').value, pay=+$('pay').value, taxr=+$('tax').value/100;
+    const osno = taxMode==='osno';
+
+    // --- landed cost (себестоимость на склад) ---
+    const fobRub = fob*cny;
+    const customsValue = fobRub + frt;
+    const dutyRub = customsValue*duty;
+    const importVat = (customsValue+dutyRub)*0.20;      // 20% импортный НДС
+    let landed = fobRub + frt + dutyRub + fm;           // ОСНО: НДС к вычету, не в себестоимости
+    if(!osno) landed += importVat;                      // УСН: НДС ложится в стоимость
+
+    // --- revenue side ---
+    const netRev = osno ? price/1.2 : price;            // ОСНО: выручка без исходящего НДС
+    const commRub = price*comm;
+    const returnsRub = ret*(mpl + 60);                  // на проданную единицу: логистика возврата + обработка 60₽
+    const acqRub = price*acq;
+    const adsRub = price*drr;
+
+    const contribution = netRev - landed - commRub - mpl - stor - returnsRub - acqRub - adsRub;
+    const tax = Math.max(0, contribution)*taxr;
+    const net = contribution - tax;
+
+    const marginPct = netRev>0 ? net/netRev*100 : 0;
+    const roi = landed>0 ? net/landed*100 : 0;
+    const cycle = lead + pay;
+    const aroi = cycle>0 ? roi*(365/cycle) : 0;
+
+    // --- KPIs ---
+    $('k_np').textContent=rub(net);
+    $('k_np').style.color = net>=0?'var(--go)':'var(--nogo)';
+    $('k_np_batch').textContent='на партию: '+rub(net*qty*(1-ret)); // условно проданная часть
+    $('k_margin').textContent=pct(marginPct);
+    $('k_margin').style.color = marginPct>=8?'var(--go)':(marginPct>=0?'var(--hold)':'var(--nogo)');
+    $('k_roi').textContent=pct(roi);
+    $('k_roi').style.color = roi>=25?'var(--go)':(roi>=0?'var(--hold)':'var(--nogo)');
+    $('k_aroi').textContent=(aroi>=0?'':'−')+Math.abs(aroi).toFixed(0)+'%';
+    $('k_aroi').style.color = aroi>=60?'var(--go)':(aroi>=0?'var(--hold)':'var(--nogo)');
+    $('k_cycle').textContent='цикл капитала: '+cycle+' дн';
+
+    // --- waterfall ---
+    const steps=[
+      ['Выручка-нетто'+(osno?' (без НДС)':''), netRev, 'pos'],
+      ['− Себестоимость (landed)', -landed, 'neg'],
+      ['− Комиссия МП', -commRub, 'neg'],
+      ['− Логистика МП', -mpl, 'neg'],
+      ['− Хранение', -stor, 'neg'],
+      ['− Возвраты', -returnsRub, 'neg'],
+      ['− Эквайринг', -acqRub, 'neg'],
+      ['− Реклама (ДРР)', -adsRub, 'neg'],
+      ['− Налог', -tax, 'neg'],
+    ];
+    $('wf').innerHTML = steps.map(s=>
+      `<div class="step ${s[2]}"><span class="l">${s[0]}</span><span class="n">${s[1]>=0?'':'−'}${Math.abs(Math.round(s[1])).toLocaleString('ru-RU')} ₽</span></div>`
+    ).join('') +
+    `<div class="step total"><span class="l">Чистая прибыль / шт</span><span class="n" style="color:${net>=0?'var(--go)':'var(--nogo)'}">${rub(net)}</span></div>`;
+    $('wf-mode').textContent = osno?'ОСНО':'УСН';
+    $('marginbar').style.width = Math.max(0,Math.min(100,marginPct))+'%';
+    $('marginbar').style.background = marginPct>=15?'var(--go)':(marginPct>=8?'var(--hold)':'var(--nogo)');
+
+    // --- verdict ---
+    const v=$('verdict');
+    let cls,txt,reason;
+    if(marginPct>=15 && roi>=25){cls='go';txt='GO';reason='Маржа и возврат на капитал выше порогов. Товар можно ставить в закуп.';}
+    else if(marginPct>=8 && roi>=15){cls='hold';txt='HOLD';reason='Экономика рабочая, но на грани. Нужен рычаг: цена, фрахт, комиссия или ДРР — иначе риск на объёме.';}
+    else {cls='nogo';txt='NO-GO';reason=(marginPct<0||roi<0)?'Убыток на единице. Закуп в текущих параметрах уничтожает прибыль.':'Маржа/ROI ниже порога. Не проходит фильтр закупки.';}
+    v.className='verdict '+cls;
+    $('decision').textContent=txt;
+    $('decision').className='decision '+cls+'-b';
+    $('reason').textContent=reason;
+
+    renderMatrix(cny);
+  }
+
+  // --- product matrix engine ---
+  const skus=[
+    {sku:'BRD · shiny_kitchen', margin:22, ord:140, cover:9,  trend:+18},
+    {sku:'BRD · shark_fit',     margin:16, ord:60,  cover:12, trend:+6},
+    {sku:'BRD · travel_friendly',margin:11, ord:35, cover:26, trend:-2},
+    {sku:'BRD · parchment',     margin:4,  ord:22,  cover:40, trend:-9},
+    {sku:'BRD · kids_zone',     margin:19, ord:88,  cover:6,  trend:+11},
+    {sku:'BRD · limpid_side',   margin:7,  ord:14,  cover:33, trend:-1},
+  ];
+  function decide(s){
+    if(s.margin<5 && s.trend<=0) return ['ВЫВЕСТИ','a-cut'];
+    if(s.margin>=15 && s.trend>0 && s.cover<21) return ['УСИЛИТЬ','a-scale'];
+    if(s.cover<14) return ['ПОПОЛНИТЬ','a-repl'];
+    return ['ДЕРЖАТЬ','a-keep'];
+  }
+  function renderMatrix(cny){
+    $('matrix').innerHTML = skus.map(s=>{
+      const [act,acls]=decide(s);
+      const roic = Math.round(s.margin*3.2); // условная оборачиваемость
+      const tcol = s.trend>0?'var(--go)':(s.trend<0?'var(--nogo)':'var(--muted)');
+      return `<tr>
+        <td class="sku">${s.sku}</td>
+        <td class="num">${s.margin}%</td>
+        <td class="num">${s.ord}</td>
+        <td class="num">${s.cover}</td>
+        <td class="num" style="color:${tcol}">${s.trend>0?'+':''}${s.trend}%</td>
+        <td class="num">${roic}%</td>
+        <td><span class="action ${acls}">${act}</span></td>
+      </tr>`;
+    }).join('');
+    $('matrix-legend').innerHTML='Правило: <b style="color:var(--go)">Усилить</b> — маржа ≥15%, тренд↑, остаток&lt;21дн · <b style="color:var(--hold)">Пополнить</b> — остаток&lt;14дн · <b style="color:var(--nogo)">Вывести</b> — маржа&lt;5% и тренд↓ · иначе Держать.';
+  }
+
+  // --- wiring ---
+  ids.forEach(id=>$(id).addEventListener('input',calc));
+  $('tax-seg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    taxMode=b.dataset.tax;
+    [...$('tax-seg').children].forEach(x=>x.setAttribute('aria-pressed', x===b));
+    calc();
+  });
+  $('preset-seg').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    [...$('preset-seg').children].forEach(x=>x.setAttribute('aria-pressed', x===b));
+    applyPreset(b.dataset.preset);
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
