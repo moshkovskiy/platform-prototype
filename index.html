@@ -142,10 +142,75 @@
   .pill{display:inline-block; font-family:var(--data); font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:3px 10px; margin:0 6px 6px 0}
 
   @media (prefers-reduced-motion: reduce){*{transition:none!important; scroll-behavior:auto!important}}
+
+  /* ---------- Tabs & product map ---------- */
+  .tabs{display:flex; gap:8px; margin-bottom:22px}
+  .tabs button{font-family:var(--data); font-size:12.5px; letter-spacing:.02em; padding:9px 16px; border-radius:9px; border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer; transition:all .18s}
+  .tabs button[aria-selected=true]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .tabs button:hover:not([aria-selected=true]){border-color:var(--accent); color:var(--text)}
+  .tabs button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .view[hidden]{display:none}
+  svg.pmap{margin:12px auto 4px; display:block; max-width:760px}
+  svg.pmap .ring-lab{fill:var(--dim); font-family:var(--data); font-size:11px; letter-spacing:.14em}
+  svg.pmap .core-k{fill:var(--accent); font-family:var(--data); font-size:15px; letter-spacing:.18em; font-weight:700}
+  svg.pmap .core-t{fill:var(--text); font-family:var(--sans); font-size:14px; font-weight:600}
+  svg.pmap .card-t{font-family:var(--sans); font-size:13.5px; font-weight:600}
+  .mgrid{display:grid; grid-template-columns:1fr; gap:0}
+  .mrow{display:grid; grid-template-columns:170px 1fr; gap:16px; padding:12px 2px; border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:none}
+  .mname{font-family:var(--data); font-size:13px; color:var(--accent); font-weight:600}
+  .mdesc{font-size:13px; color:var(--muted); line-height:1.5}
+  .cta{font-family:var(--data); font-size:13px; padding:11px 18px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; transition:all .18s}
+  .cta:hover{background:var(--accent); color:#fff}
+  .cta:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media(max-width:620px){.mrow{grid-template-columns:1fr; gap:3px} .mname{color:var(--text)}}
+
+  /* ---------- interactive product map ---------- */
+  svg.pmap g.petal{cursor:pointer; outline:none}
+  svg.pmap g.petal rect,svg.pmap g.petal text,svg.pmap g.petal circle{transition:opacity .18s, stroke-width .18s, fill .18s, filter .18s}
+  svg.pmap:hover g.petal:not(:hover){opacity:.4}
+  svg.pmap g.petal:hover rect:not([fill="transparent"]),
+  svg.pmap g.petal:focus rect:not([fill="transparent"]){stroke-width:2.6; fill:#1f2a3d; filter:drop-shadow(0 0 6px rgba(76,134,240,.55))}
+  svg.pmap g.petal.core:hover .core-ring,
+  svg.pmap g.petal.core:focus .core-ring{stroke-width:3; filter:drop-shadow(0 0 8px rgba(76,134,240,.6))}
+  svg.pmap g.petal:focus text{opacity:1}
+  .pmap-cap{max-width:640px; margin:8px auto 0; min-height:64px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 18px; text-align:center; transition:border-color .18s}
+  .pmap-cap:not(.idle){border-color:var(--accent)}
+  .pmap-cap .cap-t{font-family:var(--data); font-size:13px; color:var(--accent); font-weight:600; margin-bottom:5px}
+  .pmap-cap.idle .cap-t{color:var(--dim)}
+  .pmap-cap .cap-d{font-size:13px; color:var(--muted); line-height:1.5}
+
+  /* ---------- exploded-donut product map ---------- */
+  svg.pmap{max-width:720px}
+  svg.pmap g.pc{cursor:pointer; outline:none}
+  svg.pmap g.pc path,svg.pmap g.pc text,svg.pmap g.pc circle{transition:opacity .16s, fill .16s, filter .16s}
+  svg.pmap:hover g.pc:not(:hover){opacity:.5}
+  svg.pmap g.pc:hover path.wedge,svg.pmap g.pc:focus path.wedge{fill:url(#segHi); stroke:var(--accent); stroke-width:2.4; filter:drop-shadow(0 0 12px rgba(76,134,240,.75))}
+  svg.pmap g.pc.core:hover .core-ring,svg.pmap g.pc.core:focus .core-ring{stroke-width:3; filter:drop-shadow(0 0 9px rgba(76,134,240,.6))}
+  svg.pmap .fo{opacity:0; visibility:hidden; transition:opacity .16s; pointer-events:none}
+  .ptip{background:var(--surface-2); border:1px solid var(--accent); border-radius:11px; padding:11px 13px; box-shadow:0 14px 34px rgba(0,0,0,.55); height:100%; box-sizing:border-box; overflow:hidden; display:flex; flex-direction:column; justify-content:center}
+  .ptip-t{font-family:var(--data); font-size:11.5px; font-weight:600; margin-bottom:5px; line-height:1.25}
+  .ptip-d{font-size:11px; color:var(--muted); line-height:1.4}
+
+  /* ---------- cross-cutting layer cards ---------- */
+  .xlayers{margin-top:20px}
+  .xgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:620px){.xgrid{grid-template-columns:1fr}}
+  .xcard{background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:12px; padding:15px 16px; transition:border-color .18s, background .18s}
+  .xcard:hover{border-color:var(--accent); background:var(--surface-2)}
+  .xhead{font-family:var(--data); font-size:13.5px; color:var(--text); font-weight:600; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+  .xtag{font-family:var(--data); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:20px; padding:2px 9px; font-weight:500}
+  .xdesc{font-size:12.5px; color:var(--muted); line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="tabs" role="tablist">
+    <button id="tab-terminal" role="tab" aria-selected="true" onclick="showView('terminal')">Терминал юнит-экономики</button>
+    <button id="tab-map" role="tab" aria-selected="false" onclick="showView('map')">Карта продукта</button>
+  </div>
+  <div id="view-terminal" class="view">
+
 
   <header class="top">
     <div style="flex:1 1 420px">
@@ -340,6 +405,32 @@
 
   </section>
 
+  </div><!-- /view-terminal -->
+
+  <div id="view-map" class="view" hidden>
+    <div class="mark" style="margin-top:8px">Internet Revolution · CTO-прототип</div>
+    <h1 style="margin-top:8px">Карта продукта<br><span class="thin">как я вижу платформу целиком</span></h1>
+    <p class="sub">В центре — работающее ядро (его вы видите в «Терминале»). Вокруг — модули, которые на него опираются. Надёжность и ролевая модель — не отдельные модули, а сквозные слои (блоки под схемой), охватывающие всё. Прогнозы — осознанно вторая фаза, после чистых данных. Наведите на любой модуль — рядом появится его описание.</p>
+    <svg viewBox="0 0 800 800" width="100%" role="img" class="pmap"><title>Карта продукта — платформа Internet Revolution</title><defs><linearGradient id="segGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#202c42"/><stop offset="1" stop-color="#161f30"/></linearGradient><linearGradient id="segHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3d5c"/><stop offset="1" stop-color="#1d2a3a"/></linearGradient><radialGradient id="coreGrad"><stop offset="0" stop-color="#25406a"/><stop offset="1" stop-color="#15233b"/></radialGradient></defs><circle cx="400" cy="400" r="276" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 8" opacity="0.5"/><g class="pc" data-seg="0" tabindex="0"><path class="wedge" d="M 406.3 296.8 L 409.8 178.9 A 214 214 0 0 1 566.8 254.5 L 476.7 330.7 A 96 96 0 0 0 406.3 296.8 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="470.7" y="247.1" text-anchor="middle" class="card-t" fill="var(--text)">Интеграции</text><text x="470.7" y="268.1" text-anchor="middle" class="card-t" fill="var(--text)">и данные</text></g><g class="pc" data-seg="1" tabindex="0"><path class="wedge" d="M 484.6 340.6 L 579.0 269.8 A 214 214 0 0 1 617.8 439.6 L 502.0 416.8 A 96 96 0 0 0 484.6 340.6 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="558.9" y="357.7" text-anchor="middle" class="card-t" fill="var(--text)">Товарная</text><text x="558.9" y="378.7" text-anchor="middle" class="card-t" fill="var(--text)">матрица</text></g><g class="pc" data-seg="2" tabindex="0"><path class="wedge" d="M 499.2 429.1 L 613.4 458.8 A 214 214 0 0 1 504.8 595.0 L 450.5 490.2 A 96 96 0 0 0 499.2 429.1 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="527.4" y="495.6" text-anchor="middle" class="card-t" fill="var(--text)">Конвейер</text><text x="527.4" y="516.6" text-anchor="middle" class="card-t" fill="var(--text)">новинок</text></g><g class="pc" data-seg="3" tabindex="0"><path class="wedge" d="M 439.1 495.7 L 487.1 603.5 A 214 214 0 0 1 312.9 603.5 L 360.9 495.7 A 96 96 0 0 0 439.1 495.7 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="400.0" y="557.0" text-anchor="middle" class="card-t" fill="var(--text)">Аналитика</text><text x="400.0" y="578.0" text-anchor="middle" class="card-t" fill="var(--text)">и дашборды</text></g><g class="pc" data-seg="4" tabindex="0"><path class="wedge" d="M 349.5 490.2 L 295.2 595.0 A 214 214 0 0 1 186.6 458.8 L 300.8 429.1 A 96 96 0 0 0 349.5 490.2 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="272.6" y="506.6" text-anchor="middle" class="card-t" fill="var(--text)">AI-агенты</text></g><g class="pc" data-seg="5" tabindex="0"><path class="wedge" d="M 298.0 416.8 L 182.2 439.6 A 214 214 0 0 1 221.0 269.8 L 315.4 340.6 A 96 96 0 0 0 298.0 416.8 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><path class="wfut" d="M 298.0 416.8 L 182.2 439.6 A 214 214 0 0 1 221.0 269.8 L 315.4 340.6 A 96 96 0 0 0 298.0 416.8 Z" fill="none" stroke="var(--go)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.9"/><text x="241.1" y="357.7" text-anchor="middle" class="card-t" fill="var(--go)">Прогнозы</text><text x="241.1" y="378.7" text-anchor="middle" class="card-t" fill="var(--go)">фаза 2</text></g><g class="pc" data-seg="6" tabindex="0"><path class="wedge" d="M 323.3 330.7 L 233.2 254.5 A 214 214 0 0 1 390.2 178.9 L 393.7 296.8 A 96 96 0 0 0 323.3 330.7 Z" fill="url(#segGrad)" stroke="var(--ink)" stroke-width="3"/><text x="329.3" y="247.1" text-anchor="middle" class="card-t" fill="var(--text)">Платформа</text><text x="329.3" y="268.1" text-anchor="middle" class="card-t" fill="var(--text)">как сервис</text></g><g class="pc core" data-seg="core" tabindex="0"><circle cx="400" cy="400" r="82" fill="url(#coreGrad)"/><circle class="core-ring" cx="400" cy="400" r="82" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="400" y="374" text-anchor="middle" class="core-k">ЯДРО</text><text x="400" y="398" text-anchor="middle" class="core-t">Единая витрина</text><text x="400" y="419" text-anchor="middle" class="core-t">данных +</text><text x="400" y="440" text-anchor="middle" class="core-t">расчёт экономики</text></g><g class="tips"><foreignObject class="fo" data-i="0" x="411.2" y="53.1" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Интеграции и данные</div><div class="ptip-d">Коннекторы к WB / Ozon / Kaspi, 1С и складу. Приводят разные данные к единому формату — фундамент, без которого всё считает мусор.</div></div></foreignObject><foreignObject class="fo" data-i="1" x="564.9" y="245.8" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Товарная матрица</div><div class="ptip-d">Что закупать, пополнять, усиливать, выводить — решает система по правилу, а не совещание.</div></div></foreignObject><foreignObject class="fo" data-i="2" x="510.0" y="486.1" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Конвейер новинок</div><div class="ptip-d">Запуск новых SKU потоком: платформа кратно поднимает пропускную способность и растит нишу вглубь.</div></div></foreignObject><foreignObject class="fo" data-i="3" x="288.0" y="593.0" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Аналитика и дашборды</div><div class="ptip-d">Прибыль по товару, бренду, стране и юрлицу — «бизнес как на ладони», в реальном времени.</div></div></foreignObject><foreignObject class="fo" data-i="4" x="66.0" y="486.1" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">AI-агенты</div><div class="ptip-d">Держат рутину в заданных рамках — мониторинг маржи, пополнение, разбор возвратов. Людям — только исключения.</div></div></foreignObject><foreignObject class="fo" data-i="5" x="11.1" y="245.8" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--go)">Прогнозы · фаза 2</div><div class="ptip-d">От «посчитать по факту» к «предсказать»: спрос, автозаказ, цены. Строим после накопления чистых данных.</div></div></foreignObject><foreignObject class="fo" data-i="6" x="164.8" y="53.1" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Платформа как сервис</div><div class="ptip-d">Закуп, аналитика и логистика — наружу, внешним продавцам, как отдельный продукт за абонплату.</div></div></foreignObject><foreignObject class="fo" data-i="core" x="288.0" y="159.0" width="224" height="182"><div class="ptip"><div class="ptip-t" style="color:var(--accent)">Ядро — единая витрина + расчёт экономики</div><div class="ptip-d">Одна достоверная картина прибыли по каждому товару через все юрлица и маркетплейсы. На ней стоят все модули. Это и есть терминал с первой вкладки.</div></div></foreignObject></g></svg>
+    <div class="xlayers">
+      <div class="grp-title">Сквозные слои — охватывают все модули сразу</div>
+      <div class="xgrid">
+        <div class="xcard">
+          <div class="xhead">Надёжность <span class="xtag">сквозной слой</span></div>
+          <div class="xdesc">Не модуль, а свойство всей конструкции: очереди, защита от повторов, резерв интеграций. Сбой технологии не останавливает продажи ни на час.</div>
+        </div>
+        <div class="xcard">
+          <div class="xhead">Ролевая модель · доступы <span class="xtag">сквозной слой</span></div>
+          <div class="xdesc">Права пронизывают все модули: закупщик, категорийный менеджер, финдир / владелец, AI-агент, внешний продавец — каждый видит только своё.</div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div style="margin-top:22px">
+      <button class="cta" onclick="showView('terminal')">← Открыть ядро в работе (Терминал)</button>
+    </div>
+  </div><!-- /view-map -->
+
   <div style="height:24px"></div>
 </div>
 
@@ -511,6 +602,51 @@
   });
 
   calc();
+})();
+</script>
+
+<script>
+function showView(v){
+  var t=document.getElementById('view-terminal'), m=document.getElementById('view-map');
+  var bt=document.getElementById('tab-terminal'), bm=document.getElementById('tab-map');
+  var toMap = v==='map';
+  t.hidden=toMap; m.hidden=!toMap;
+  bt.setAttribute('aria-selected', String(!toMap));
+  bm.setAttribute('aria-selected', String(toMap));
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+}
+</script>
+
+<script>
+(function(){
+  var cap=document.getElementById('pmap-cap'); if(!cap) return;
+  var ct=cap.querySelector('.cap-t'), cd=cap.querySelector('.cap-d');
+  var dt='Наведите на модуль', dd='Описание появится здесь. На телефоне — коснитесь модуля.';
+  function show(p){cap.classList.remove('idle'); ct.textContent=p.getAttribute('data-t'); cd.textContent=p.getAttribute('data-d');}
+  function clear(){cap.classList.add('idle'); ct.textContent=dt; cd.textContent=dd;}
+  document.querySelectorAll('svg.pmap g.petal').forEach(function(p){
+    p.addEventListener('mouseenter', function(){show(p);});
+    p.addEventListener('mouseleave', clear);
+    p.addEventListener('focus', function(){show(p);});
+    p.addEventListener('blur', clear);
+    p.addEventListener('click', function(){show(p);});
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var fos={}; document.querySelectorAll('svg.pmap .fo').forEach(function(f){fos[f.getAttribute('data-i')]=f;});
+  function hideAll(){for(var k in fos){fos[k].style.opacity=0;fos[k].style.visibility='hidden';}}
+  document.querySelectorAll('svg.pmap g.pc').forEach(function(g){
+    var i=g.getAttribute('data-seg');
+    function on(){hideAll(); var f=fos[i]; if(f){f.style.opacity=1;f.style.visibility='visible';}}
+    g.addEventListener('mouseenter',on);
+    g.addEventListener('mouseleave',hideAll);
+    g.addEventListener('focus',on);
+    g.addEventListener('blur',hideAll);
+    g.addEventListener('click',on);
+  });
 })();
 </script>
 </body>
